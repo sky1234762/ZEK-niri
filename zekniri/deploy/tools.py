@@ -191,8 +191,10 @@ def deploy_zeklive() -> ToolDeployResult:
     dep = _find_live_stream(src_dir, share_dir)
     if dep is not None:
         share_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(dep, share_dir / "bilibili_live_stream")
-        result.copied += 1
+        destination = share_dir / "bilibili_live_stream"
+        if not destination.exists() or not dep.samefile(destination):
+            shutil.copy2(dep, destination)
+            result.copied += 1
 
     for old in (bin_dir / "bili-live", bin_dir / "bili-danmaku"):
         old.unlink(missing_ok=True)

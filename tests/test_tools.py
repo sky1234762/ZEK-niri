@@ -56,6 +56,30 @@ class ToolsTest(unittest.TestCase):
             self.assertIn(["systemctl", "--user", "restart", "waybar.service"], calls)
             self.assertIn(["systemctl", "--user", "is-active", "--quiet", "waybar.service"], calls)
 
+    def test_reinstall_reuses_existing_helper_without_copying_to_itself(self):
+        with TempEnv() as t:
+            source=self._seed(t)
+            (source/'scirpt/bilibili_live_stream-1').unlink()
+            helper=t.home/'.local/share/ZEK-blv/bilibili_live_stream'
+            helper.parent.mkdir(parents=True);helper.write_text('existing')
+            result=deploy_zeklive()
+            self.assertEqual(result.copied,2)
+            self.assertEqual(helper.read_text(),'existing')
+
+    def test_helper_alias_to_destination_is_not_copied(self):
+        for kind in ('symlink','hardlink'):
+            with self.subTest(kind=kind), TempEnv() as t:
+                source=self._seed(t)
+                helper=t.home/'.local/share/ZEK-blv/bilibili_live_stream'
+                helper.parent.mkdir(parents=True);helper.write_text('existing')
+                alias=t.home/'helper-alias'
+                if kind=='symlink':alias.symlink_to(helper)
+                else:alias.hardlink_to(helper)
+                with mock.patch.dict('os.environ',{'BILI_LIVE_STREAM_SRC':str(alias)}):
+                    result=deploy_zeklive()
+                self.assertEqual(result.copied,2)
+                self.assertEqual(helper.read_text(),'existing')
+
 
 if __name__ == "__main__":
     unittest.main()
