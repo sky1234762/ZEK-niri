@@ -5,6 +5,8 @@ change, natural language, only the net change versus the last release.
 
 ## [Unreleased]
 
+- 卸载删除失败时返回失败并保留剩余数据；ZEKlive 重装复用已有辅助脚本，避免复制到自身；补齐引导程序对 palette、logo 模块的完整性检查。
+
 - 移除仓库内桌面歌词插件集成，改由独立插件包管理。安装与升级共用执行流程，保持现有界面、选择项和服务失败回退行为。
 
 

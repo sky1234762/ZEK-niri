@@ -23,7 +23,7 @@ class BootstrapTests(unittest.TestCase):
                 target=root/file.relative_to(ROOT);target.parent.mkdir(parents=True,exist_ok=True);target.touch()
             result=self.shell('engine_is_complete "$FIXTURE"',{'FIXTURE':temp})
             self.assertEqual(result.returncode,0,result.stderr)
-            for name in ['config.py','workflow.py','deploy/tools.py']:
+            for name in [str(file.relative_to(ROOT/'zekniri')) for file in files]:
                 target=root/'zekniri'/name;target.unlink()
                 with self.subTest(name=name):
                     self.assertNotEqual(self.shell('engine_is_complete "$FIXTURE"',{'FIXTURE':temp}).returncode,0)

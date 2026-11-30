@@ -6,11 +6,13 @@ tool-data removal so a failure never orphans the user's config.
 """
 
 import sys
+import shutil
+from pathlib import Path
 import subprocess
 from typing import List
 
 from zekniri.constants import PROJECT_NAME, CLI_CMD
-from zekniri.core import get_env, log_msg, remove_path, is_cli_symlink
+from zekniri.core import get_env, log_msg, is_cli_symlink
 from zekniri.i18n import msg
 from zekniri.tui import CheckboxEntry, CheckboxList, prompt_confirm
 
@@ -26,22 +28,44 @@ def _installed_items() -> List[str]:
     return items
 
 
+def _remove_checked(path: Path) -> bool:
+    """Uninstall must propagate deletion failures, unlike best-effort temp cleanup."""
+    try:
+        if path.is_symlink():
+            path.unlink()
+        elif path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink(missing_ok=True)
+        if path.exists() or path.is_symlink():
+            raise OSError("path still exists after deletion")
+    except OSError as exc:
+        print(msg("uninstall_remove_failed", str(path)), file=sys.stderr)
+        log_msg("ERROR", f"Cannot remove {path}: {exc}")
+        return False
+    return True
+
+
 def _remove_item(name: str) -> bool:
     env = get_env()
     target = env.config_dir / name
     if not (target.exists() or target.is_symlink()):
         return False
-    remove_path(target)
+    if not _remove_checked(target):
+        return False
     print(msg("uninstall_removed", name))
     log_msg("INFO", f"Uninstalled config ~/.config/{name}")
     return True
 
 
-def _remove_tool_data() -> None:
+def _remove_tool_data() -> bool:
     env = get_env()
-    remove_path(env.nyx_dir)
-    remove_path(env.state_dir)
+    if not _remove_checked(env.nyx_dir):
+        return False
+    if not _remove_checked(env.state_dir):
+        return False
     log_msg("INFO", f"Removed tool data {env.nyx_dir} and {env.state_dir}")
+    return True
 
 
 def _remove_installed_tools() -> bool:
@@ -74,7 +98,8 @@ def _remove_installed_tools() -> bool:
             (bin_dir / name).unlink(missing_ok=True)
         if is_cli_symlink(bin_dir / CLI_CMD):
             (bin_dir / CLI_CMD).unlink()
-        remove_path(env.data_home / "ZEKniri/zekniri")
+        if not _remove_checked(env.data_home / "ZEKniri/zekniri"):
+            return False
         # ZEKlive currently installs its helper at this fixed location.
         (env.home / ".local/share/ZEK-blv/bilibili_live_stream").unlink(missing_ok=True)
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -99,7 +124,8 @@ def uninstall_zekniri(target: str = "") -> bool:
         if purge_all:
             if not _remove_installed_tools():
                 return False
-            _remove_tool_data()
+            if not _remove_tool_data():
+                return False
         return True
 
     chosen: List[str]
@@ -127,11 +153,13 @@ def uninstall_zekniri(target: str = "") -> bool:
 
     protected_any = False
     for name in chosen:
-        _remove_item(name)
+        if not _remove_item(name):
+            return False
 
     if purge_all or not keep_data:
         if purge_all or not sys.stdin.isatty() or prompt_confirm("uninstall_data_confirm", "n", PROJECT_NAME):
-            _remove_tool_data()
+            if not _remove_tool_data():
+                return False
             protected_any = True
 
     print(msg("uninstall_done" if protected_any else "uninstall_done_keep_data"))
