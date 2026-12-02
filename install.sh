@@ -55,6 +55,13 @@ exec_python_engine() {
     shift
 
     cd -- "$target_dir" || return 1
+    # Source archives can contain the payload directly; Git clones need init.
+    if [ -f .gitmodules ] && [ ! -f ZEK-lyric/install.py ]; then
+        if ! env GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedTime=15 -c http.lowSpeedLimit=1000 submodule update --init -- ZEK-lyric; then
+            printf '%s\n' "$(say '无法获取 ZEK-lyric 子模块，请检查网络后重试。' 'Could not initialize ZEK-lyric; check the network and retry.')" >&2
+            return 1
+        fi
+    fi
     # -I -S blocks PYTHON* / sitecustomize startup injection; the fixed launcher
     # receives the validated tree and user arguments separately.
     local python_launcher='import sys; target = sys.argv.pop(1); sys.path.insert(0, target); sys.argv[0] = "ZEK-niri"; from zekniri.cli import main; main()'

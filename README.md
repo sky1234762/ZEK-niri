@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>ZEKniri</h1>
+<h1>ZEKniri V1.2</h1>
 
  <a href="https://archlinux.org"><img height="22" src="https://ziadoua.github.io/m3-Markdown-Badges/badges/Arch/arch2.svg" alt="Arch Linux" /></a>
   &nbsp;
@@ -10,11 +10,14 @@
 <p><strong>只是一个辉夜厨子的niri+noctalia桌面</strong><br />
 <sub>designed from Niri & noctalia5</sub></p>
 
-![ZEKniri 桌面](preview/desktop-showcase.png)
+![ZEKniri 桌面](preview/ZEKniri1.2.0-preview.png)
 ![ZEKniri 桌面](preview/desktop-showcase2.png)
-![ZEKniri 桌面](preview/desktop-showcase3.png)
+![ZEKniri 桌面](preview/ZEKniri1.2.0-preview2.png)
 
 </div>
+
+<p><strong>1.2版本已更新，安装程序和配置包已经越来越完善了，请多多支持我的持续开发，你们的star是我开发的动力！</strong><br />
+
 
 ## 更改的内容
 
@@ -23,10 +26,11 @@
 - **终端与桌面** — fastfetch独特样式，Kitty 光标轨迹，还有更通透的窗口与物理动画...什么，你说只有这些吗？等我的更新！
 - **方案同步** — 想要让你的终端和cava跟着模式一起变？没有问题，点击模块就好了！
 - **可自定义配置文件** — 配置文件现已加入，你可以自己决定使用哪个取色器让你的桌面更好看。当然，你还可以把日志输出路径改到更显眼的位置，方便定位程序问题
-- **多款预设与壁纸** — 暂时移除此功能，待后续调试和修复后有概率回归，但取色器模式依旧正常运行
+- **本地noctalia桌面歌词组件** — 支持单双色，滚动切换，cava音频，让你的桌面多一个好看的装饰！
 - **直播工具加入** — 现已加入并集成我常用的直播工具，具体使用方法看[ZEK-blv](https://github.com/sky1234762/ZEK-blv)
 - **独立 ZEKniri 菜单** — 有很多appimage文件但是每次打开文件管理器很麻烦？不用担心，按下 Ctrl和你的鼠标中键！（现已支持文本文件多路径）
 - **一键挖掘你的显示器潜力** — 还在苦恼于不会设置niri配置文件启用高刷？现在可以在安装程序一键部署！
+
 ## 配置结构
 
 ```
@@ -103,10 +107,6 @@ memo_path = ~/Documents/notes.txt
 memo_path = ~/Documents/todo.md
 memo_path = ~/Documents
 ```
-## 1.2.0计划中！
-
-继附加菜单与多项bug,稳定性修复后，1.2新功能正在制作中，具体内容保密，请等待更新！
-
 <sub>这里贴一张我找到的好壁纸()</sub></p>
 
 ![ZEKniri-壁纸新增](preview/ZEK1.2-1.3_pre.png)

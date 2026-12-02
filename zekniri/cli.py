@@ -35,6 +35,9 @@ from zekniri.deploy import (
     test_deploy,
     zeklive_present,
 )
+from zekniri.deploy.tools import (
+    deploy_zeklyric, zeklyric_present, zeklyric_installed, zeklyric_missing_deps,
+)
 from zekniri.deps import (
     get_missing_deps,
     install_selected_deps,
@@ -81,6 +84,9 @@ def run_master_component_menu(mode: str = "full") -> Optional[dict]:
     if zeklive_present():
         entries.append(CheckboxEntry(key="tool_zeklive", label=msg("master_item_zeklive"), checked=True))
 
+    if zeklyric_present():
+        entries.append(CheckboxEntry(key="tool_zeklyric", label=msg("master_item_zeklyric"), checked=False))
+
     entries.append(CheckboxEntry(key="sep_behavior", label=msg("master_item_behavior"), is_separator=True))
     entries.append(CheckboxEntry(key="behavior_backup", label=msg("master_item_backup"), checked=True))
 
@@ -92,6 +98,7 @@ def run_master_component_menu(mode: str = "full") -> Optional[dict]:
         "configs": [k.removeprefix("config_") for k in chosen if k.startswith("config_")],
         "assets": "assets" in chosen,
         "zeklive": "tool_zeklive" in chosen,
+        "zeklyric": "tool_zeklyric" in chosen,
         "backup": "behavior_backup" in chosen,
     }
 

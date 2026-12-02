@@ -1,4 +1,6 @@
 import unittest
+import subprocess
+from unittest import mock
 from pathlib import Path
 
 from tests.utils import TempEnv
@@ -19,6 +21,16 @@ class NetworkTest(unittest.TestCase):
     def test_pull_cmd_shape_loud_has_no_quiet(self):
         cmd = _build_pull_cmd(Path("/tmp/repo"), quiet=False)
         self.assertNotIn("--quiet", cmd)
+
+    def test_submodule_update_failure_propagates(self):
+        for code, expected in ((0, True), (1, False)):
+            with self.subTest(code=code), TempEnv() as env:
+                (env.home / '.git').mkdir()
+                (env.home / '.gitmodules').write_text('[submodule "ZEK-lyric"]')
+                with mock.patch('zekniri.network._run_git_pull', return_value=0), \
+                        mock.patch('zekniri.network.timed_run', return_value=subprocess.CompletedProcess([], code)) as run:
+                    self.assertEqual(safe_git_pull(env.home), expected)
+                    self.assertEqual(run.call_args.args[0][-5:], ['submodule', 'update', '--init', '--', 'ZEK-lyric'])
 
     def test_safe_git_pull_system_mode_is_noop(self):
         with TempEnv() as t:

@@ -14,10 +14,11 @@ class InstallPlan:
     assets: bool = False
     zeklive: bool = False
     backup: bool = False
+    zeklyric: bool = False
 
     @property
     def empty(self) -> bool:
-        return not (self.configs or self.assets or self.zeklive)
+        return not (self.configs or self.assets or self.zeklive or self.zeklyric)
 
 
 def _wallpapers(api):
@@ -54,7 +55,7 @@ def install(api, mode="full"):
         if not chosen:
             print(api.msg("install_cancelled"))
             return True
-        plan = InstallPlan(tuple(chosen["configs"]), chosen["assets"], chosen["zeklive"], chosen["backup"])
+        plan = InstallPlan(tuple(chosen["configs"]), chosen["assets"], chosen["zeklive"], chosen["backup"], chosen.get("zeklyric", False))
         if plan.empty:
             print(api.msg("install_cancelled"))
             return True
@@ -62,8 +63,12 @@ def install(api, mode="full"):
         plan = InstallPlan(tuple(api.discover_config_items()), api.assets_present(), api.zeklive_present())
     configs = list(plan.configs)
     api._phase_preflight_check(mode, configs, plan.assets, plan.zeklive, plan.backup)
+    if plan.zeklyric:
+        print(api.msg("preflight_zeklyric"))
     if mode == "full":
         missing = api.get_missing_deps()
+        if plan.zeklyric:
+            missing = list(dict.fromkeys([*missing, *api.zeklyric_missing_deps()]))
         if missing and not api.install_selected_deps(missing):
             return False
 
@@ -84,10 +89,16 @@ def install(api, mode="full"):
     if plan.zeklive:
         print(api.msg("install_step_zeklive"))
         tool_result = api.deploy_zeklive()
+    if plan.zeklyric:
+        print(api.msg("install_step_zeklyric"))
+        if not api.deploy_zeklyric():
+            print(api.msg("install_fail_zeklyric"), file=api.sys.stderr)
+            return False
     if "niri" in configs and api.sys.stdin.isatty():
         api.choose_and_write_output_modes()
     api.render_completion_screen(mode=mode, chosen_items=configs, preserved_lines=preserved,
-                                 asset_result=asset_result, tool_result=tool_result)
+                                 asset_result=asset_result, tool_result=tool_result,
+                                 **({"zeklyric": True} if plan.zeklyric else {}))
     return True
 
 
@@ -104,7 +115,14 @@ def upgrade(api, flag=""):
             return False
         asset_result = _wallpapers(api)
         _services(api, configs, announce=False)
-        api.render_completion_screen(mode="install", asset_result=asset_result)
+        update_lyrics = api.zeklyric_present() and api.zeklyric_installed()
+        if update_lyrics:
+            print(api.msg("install_step_zeklyric"))
+            if not api.deploy_zeklyric():
+                print(api.msg("install_fail_zeklyric"), file=api.sys.stderr)
+                return False
+        api.render_completion_screen(mode="install", asset_result=asset_result,
+                                     **({"zeklyric": True} if update_lyrics else {}))
         return True
 
     items = [api.MenuItem(label=api.msg("overwrite_opt1")),

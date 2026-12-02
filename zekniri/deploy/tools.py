@@ -9,6 +9,7 @@ dependency script. Each tool is a separate, opt-in install option.
 import os
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -202,3 +203,37 @@ def deploy_zeklive() -> ToolDeployResult:
 
     log_msg("INFO", f"ZEKlive deployed: {result.copied} file(s) -> {bin_dir}")
     return result
+
+
+def zeklyric_present() -> bool:
+    """The companion owns its payload and installer; never import its modules."""
+    return (get_env().repo_dir / "ZEK-lyric" / "install.py").is_file()
+
+
+def zeklyric_installed() -> bool:
+    import tomllib
+    path = get_env().data_home / "noctalia/plugins/ZEK-lyric/plugin.toml"
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8")).get("id") == "zek/zek-lyric"
+    except (OSError, ValueError):
+        return False
+
+
+def zeklyric_missing_deps():
+    from zekniri.deps import is_dep_installed
+    return [name for name in ("python", "python-gobject", "python-cairo", "pango", "cava", "noctalia")
+            if not is_dep_installed(name)]
+
+
+def deploy_zeklyric() -> bool:
+    """Delegate validation, atomic installation and backups to the standalone package."""
+    source = get_env().repo_dir / "ZEK-lyric"
+    try:
+        result = subprocess.run([sys.executable, str(source / "install.py")],
+                                cwd=source, check=False)
+        if result.returncode == 0:
+            return True
+        log_msg("ERROR", f"ZEK-lyric installer exited with {result.returncode}")
+    except OSError as exc:
+        log_msg("ERROR", f"ZEK-lyric installer failed: {exc}")
+    return False
