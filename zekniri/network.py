@@ -57,4 +57,14 @@ def safe_git_pull(repo_dir: Path) -> Optional[bool]:
     if code is None:
         print(msg("update_timeout"), file=sys.stderr)
         return False
-    return code == 0
+    if code != 0:
+        return False
+    if (repo_dir / ".gitmodules").is_file():
+        res = timed_run(["git", *_GIT_CONFIG, "-C", str(repo_dir),
+                         "submodule", "update", "--init", "--", "ZEK-lyric"],
+                        timeout=120, check=False)
+        if res is None or res.returncode != 0:
+            log_msg("ERROR", "ZEK-lyric submodule update failed")
+            print(msg("update_zeklyric_failed"), file=sys.stderr)
+            return False
+    return True

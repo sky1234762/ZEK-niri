@@ -3,11 +3,13 @@
 All notable changes to this project are documented here. One line per user-visible
 change, natural language, only the net change versus the last release.
 
-## [Unreleased]
+## [1.2.0]
+
+- 以独立 Git 子模块集成 ZEK-lyric，新增可选安装项并调用插件自身安装器；支持依赖检查、已安装插件更新，保留独立版本、备份与卸载边界。
 
 - 卸载删除失败时返回失败并保留剩余数据；ZEKlive 重装复用已有辅助脚本，避免复制到自身；补齐引导程序对 palette、logo 模块的完整性检查。
 
-- 移除仓库内桌面歌词插件集成，改由独立插件包管理。安装与升级共用执行流程，保持现有界面、选择项和服务失败回退行为。
+- 安装与升级共用执行流程，保持现有界面、选择项和服务失败回退行为。
 
 
 ## [1.1.3-rc2]

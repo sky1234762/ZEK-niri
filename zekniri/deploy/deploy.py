@@ -189,6 +189,7 @@ def render_completion_screen(
     asset_result: Optional[AssetDeployResult] = None,
     tool_result: Optional[ToolDeployResult] = None,
     failed_items: Optional[List[str]] = None,
+    zeklyric: bool = False,
 ) -> None:
     """Render the minimal completion screen."""
     if chosen_items is None:
@@ -221,6 +222,9 @@ def render_completion_screen(
 
         if tool_result is not None and tool_result.copied:
             sys.stdout.write(f"    {Colors.BOLD_GREEN}[✓]{Colors.RESET} {msg('summary_item_zeklive_ok', tool_result.copied)}\n")
+
+        if zeklyric:
+            sys.stdout.write(f"    {Colors.BOLD_GREEN}[✓]{Colors.RESET} {msg('summary_item_zeklyric_ok')}\n")
 
         if preserved_lines:
             sys.stdout.write(f"\n  {Colors.BOLD_WHITE}{msg('summary_section_preserved')}{Colors.RESET}\n")

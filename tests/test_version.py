@@ -15,7 +15,7 @@ class VersionTest(unittest.TestCase):
         core._VERSION_CACHE = ""
 
     def test_version_matches_changelog(self):
-        self.assertEqual(__version__, "1.1.3-rc2")
+        self.assertEqual(__version__, "1.2.0")
         self.assertEqual(core.get_version(ROOT), __version__)
 
 

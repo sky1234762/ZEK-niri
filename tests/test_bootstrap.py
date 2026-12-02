@@ -51,3 +51,11 @@ replace_cached_engine
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertTrue((cache/'ready').exists())
             self.assertEqual(len(list(Path(temp).glob('.zekniri-previous.*/repo/keep'))),1)
+
+    def test_missing_submodule_stops_before_engine_on_fetch_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp)/'.gitmodules').write_text('[submodule "ZEK-lyric"]')
+            script = 'env() { return 1; }\nexec_python_engine "$FIXTURE"'
+            result = self.shell(script, {'FIXTURE': temp})
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('ZEK-lyric', result.stderr)
