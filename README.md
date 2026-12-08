@@ -11,8 +11,8 @@
 <sub>designed from Niri & noctalia5</sub></p>
 
 ![ZEKniri 桌面](preview/ZEKV1.2.0-preview.gif)
-![ZEKniri 桌面](preview/ZEKV1.2.0-preview2.gif)
-![ZEKniri 桌面](preview/ZEKV1.2.0-preview4.gif)
+![ZEKniri 桌面](preview/ZEKniri1.2.0-preview.png)
+![ZEKniri 桌面](preview/ZEKniri1.2.0-preview2.png)
 
 </div>
 
