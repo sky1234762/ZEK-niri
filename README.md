@@ -10,8 +10,8 @@
 <p><strong>只是一个辉夜厨子的niri+noctalia桌面</strong><br />
 <sub>designed from Niri & noctalia5</sub></p>
 
-![ZEKniri 桌面](preview/ZEKV1.2.0-preview.gif)
 ![ZEKniri 桌面](preview/ZEKniri1.2.0-preview.png)
+![ZEKniri 桌面](preview/desktop-showcase2.png)
 ![ZEKniri 桌面](preview/ZEKniri1.2.0-preview2.png)
 
 </div>
