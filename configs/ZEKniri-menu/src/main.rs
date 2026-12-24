@@ -13,7 +13,6 @@ use std::{
     time::{Duration, Instant},
 };
 thread_local! { static QUIT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
-thread_local! { static ACTIVE_WINDOW: std::cell::Cell<Ptr> = const { std::cell::Cell::new(std::ptr::null_mut()) }; }
 fn quit(reason: &str) {
     eprintln!("ZEK-menu: {reason}");
     QUIT.set(true);
@@ -111,6 +110,9 @@ struct Surface {
     x: i32,
     y: i32,
     positioned: bool,
+    confirmed: bool,
+    last_probe: Instant,
+    probe_steps: u32,
     animation_start_us: Option<i64>,
     row_frames: [Option<(i32, u8)>; rows::PAGE_SIZE],
     opened: Instant,
@@ -235,7 +237,7 @@ fn encodes_one_search_parameter() {
 
 unsafe extern "C" fn open_search(_: Ptr, data: Ptr) {
     let s = &mut *(data as *mut Surface);
-    ACTIVE_WINDOW.set(s.window);
+    s.confirmed = true;
     gtk_popover_popdown(s.popovers[s.page]);
     gtk_widget_hide(s.search_button);
     gtk_widget_show(s.search_entry);
@@ -289,14 +291,15 @@ unsafe extern "C" fn pointer(_: Ptr, x: f64, y: f64, data: Ptr) {
 }
 
 unsafe fn show_at(s: &mut Surface, x: f64, y: f64) {
-    if x.is_finite()
+    if !s.confirmed
+        && refresh_size(s)
+        && x.is_finite()
         && y.is_finite()
         && (0.0..f64::from(s.width)).contains(&x)
         && (0.0..f64::from(s.height)).contains(&y)
         && gtk_widget_get_mapped(s.window) != 0
-        && ACTIVE_WINDOW.get().is_null()
     {
-        ACTIVE_WINDOW.set(s.window);
+        s.confirmed = true;
         place_menu(s, x, y);
     }
 }
@@ -381,27 +384,23 @@ unsafe extern "C" fn activate_card(_: Ptr, data: Ptr) {
 unsafe fn class(w: Ptr, name: &str) {
     gtk_widget_add_css_class(w, c(name).as_ptr());
 }
-// Boxes keep callback addresses stable even as monitor/action vectors grow.
+// Boxes keep the GTK callback data at stable addresses.
 #[allow(clippy::vec_box)]
 struct App {
     instance: ipc::Instance,
-    surfaces: Vec<Box<Surface>>,
+    surface: Option<Box<Surface>>,
     actions: Vec<Box<Action>>,
 }
 impl App {
-    unsafe fn build(&mut self, monitor: Ptr, config: &MenuConfig) -> Result<(), &'static str> {
-        let mut geo = Rectangle::default();
-        gdk_monitor_get_geometry(monitor, &mut geo);
+    unsafe fn build(&mut self, config: &MenuConfig) -> Result<(), &'static str> {
         let w = gtk_window_new();
         gtk_window_set_decorated(w, 0);
-        gtk_window_set_resizable(w, 0);
+        gtk_window_set_resizable(w, 1);
         gtk_widget_set_focusable(w, 1);
-        gtk_window_set_default_size(w, geo.width, geo.height);
         gtk_layer_init_for_window(w);
-        gtk_layer_set_monitor(w, monitor);
         gtk_layer_set_namespace(w, c("zekniri-menu").as_ptr());
         gtk_layer_set_layer(w, 3);
-        gtk_layer_set_keyboard_mode(w, 2);
+        gtk_layer_set_keyboard_mode(w, 0);
         for edge in 0..4 {
             gtk_layer_set_anchor(w, edge, 1);
         }
@@ -443,11 +442,14 @@ impl App {
             popovers: Vec::new(),
             page: 0,
             last_scroll: None,
-            width: geo.width,
-            height: geo.height,
+            width: 0,
+            height: 0,
             x: 0,
             y: 0,
             positioned: false,
+            confirmed: false,
+            last_probe: Instant::now(),
+            probe_steps: 0,
             animation_start_us: None,
             row_frames: [None; rows::PAGE_SIZE],
             opened: Instant::now(),
@@ -535,7 +537,13 @@ impl App {
         gtk_gesture_single_set_button(gesture, 0);
         signal(gesture, "released", released as *const (), ptr);
         gtk_widget_add_controller(w, gesture);
-        self.surfaces.push(s);
+        self.surface = Some(s);
+        signal(
+            w,
+            "close-request",
+            close_window as *const (),
+            std::ptr::null_mut(),
+        );
         gtk_widget_realize(w);
         let renderer = gtk_native_get_renderer(w);
         if renderer.is_null()
@@ -565,57 +573,91 @@ unsafe extern "C" fn first_frame(_: Ptr, _: Ptr, data: Ptr) -> i32 {
     0
 }
 
+unsafe extern "C" fn close_window(_: Ptr, _: Ptr) -> i32 {
+    quit("菜单窗口已关闭");
+    1
+}
+
+unsafe fn refresh_size(s: &mut Surface) -> bool {
+    let width = gtk_widget_get_width(s.window);
+    let height = gtk_widget_get_height(s.window);
+    if width <= 0 || height <= 0 {
+        return false;
+    }
+    (s.width, s.height) = (width, height);
+    true
+}
+
+// Visit each other output once, wrapping back to the compositor's initial
+// choice before falling back. Coordinates never cross output-local spaces.
+fn next_probe(current: u32, count: u32, steps: u32) -> Option<u32> {
+    (count > 1 && current < count && steps < count).then(|| (current + 1) % count)
+}
+
+#[test]
+fn probe_wraps_once_and_skips_single_output() {
+    assert_eq!(next_probe(0, 1, 0), None);
+    assert_eq!(next_probe(1, 3, 0), Some(2));
+    assert_eq!(next_probe(2, 3, 1), Some(0));
+    assert_eq!(next_probe(0, 3, 2), Some(1));
+    assert_eq!(next_probe(1, 3, 3), None);
+}
+
 unsafe fn update_placement(app: &mut App) {
-    if ACTIVE_WINDOW.get().is_null() {
-        let seat = gdk_display_get_default_seat(gdk_display_get_default());
-        if !seat.is_null() {
-            let device = gdk_seat_get_pointer(seat);
-            if !device.is_null() {
-                for s in &mut app.surfaces {
-                    if gtk_widget_get_mapped(s.window) == 0 {
-                        continue;
-                    }
-                    let surface = gtk_native_get_surface(s.window);
-                    let (mut x, mut y) = (0.0, 0.0);
-                    if !surface.is_null()
-                        && gdk_surface_get_device_position(
-                            surface,
-                            device,
-                            &mut x,
-                            &mut y,
-                            std::ptr::null_mut(),
-                        ) != 0
-                    {
-                        show_at(s, x, y);
-                        if !ACTIVE_WINDOW.get().is_null() {
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        if ACTIVE_WINDOW.get().is_null() && !app.surfaces.iter().any(|s| s.positioned) {
-            if let Some(s) = app
-                .surfaces
-                .iter_mut()
-                .find(|s| gtk_widget_get_mapped(s.window) != 0)
-            {
-                let (x, y) = (f64::from(s.width) / 2.0, f64::from(s.height) / 2.0);
-                place_menu(s, x, y);
+    let Some(s) = app.surface.as_deref_mut() else {
+        return;
+    };
+    if gtk_widget_get_mapped(s.window) == 0 || s.confirmed || !refresh_size(s) {
+        return;
+    }
+    let display = gdk_display_get_default();
+    let native = gtk_native_get_surface(s.window);
+    if native.is_null() {
+        return;
+    }
+    let seat = gdk_display_get_default_seat(display);
+    if !seat.is_null() {
+        let device = gdk_seat_get_pointer(seat);
+        let (mut x, mut y) = (0.0, 0.0);
+        if !device.is_null()
+            && gdk_surface_get_device_position(native, device, &mut x, &mut y, std::ptr::null_mut())
+                != 0
+        {
+            show_at(s, x, y);
+            if s.confirmed {
+                return;
             }
         }
     }
-    let active = ACTIVE_WINDOW.get();
-    if !active.is_null() {
-        for s in &mut app.surfaces {
-            if s.positioned && s.window != active {
-                gtk_popover_popdown(s.popovers[s.page]);
-                gtk_widget_hide(s.search_button);
-                gtk_layer_set_keyboard_mode(s.window, 2);
-                s.positioned = false;
-            }
+    if s.positioned {
+        return;
+    }
+    let monitors = gdk_display_get_monitors(display);
+    let count = g_list_model_get_n_items(monitors);
+    if count > 1 && s.probe_steps < count {
+        // Allow Wayland's configure/enter events to arrive before remapping.
+        if s.last_probe.elapsed() < Duration::from_millis(64) {
+            return;
+        }
+        let current = gdk_display_get_monitor_at_surface(display, native);
+        let index = (0..count).find(|&i| {
+            let item = g_list_model_get_item(monitors, i);
+            let matches = item == current;
+            g_object_unref(item);
+            matches
+        });
+        // Before wl_surface.enter the compositor's initial output may still be
+        // unknown. Start at output zero instead of abandoning multi-screen probing.
+        if let Some(next) = next_probe(index.unwrap_or(count - 1), count, s.probe_steps) {
+            let target = g_list_model_get_item(monitors, next);
+            s.probe_steps += 1;
+            s.last_probe = Instant::now();
+            gtk_layer_set_monitor(s.window, target);
+            g_object_unref(target);
+            return;
         }
     }
+    place_menu(s, f64::from(s.width) / 2.0, f64::from(s.height) / 2.0);
 }
 unsafe fn start_animation(s: &mut Surface) {
     let clock = gtk_widget_get_frame_clock(s.window);
@@ -717,7 +759,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
         let mut app = Box::new(App {
             instance,
-            surfaces: Vec::new(),
+            surface: None,
             actions: Vec::new(),
         });
         let display = gdk_display_get_default();
@@ -727,15 +769,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         gtk_style_context_add_provider_for_display(display, provider, 600);
         g_object_unref(provider);
         let monitors = gdk_display_get_monitors(display);
-        for i in 0..g_list_model_get_n_items(monitors) {
-            let monitor = g_list_model_get_item(monitors, i);
-            let result = app.build(monitor, &config);
-            g_object_unref(monitor);
-            result?;
-        }
-        if app.surfaces.is_empty() {
+        if g_list_model_get_n_items(monitors) == 0 {
             return Err("没有可用显示器".into());
         }
+        app.build(&config)?;
         // Prepare widgets and the GPU renderer during the policy check, but
         // never map an overlay until the check allows it.
         if let Some(reason) = eligibility.join().map_err(|_| "窗口状态查询中断")? {
@@ -743,8 +780,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             return Ok(());
         }
         let data = (&mut *app as *mut App).cast();
-        for s in &mut app.surfaces {
+        if let Some(s) = &mut app.surface {
             s.opened = Instant::now();
+            s.last_probe = s.opened;
             gtk_widget_add_tick_callback(s.window, Some(first_frame), data, None);
             gtk_widget_show(s.window);
         }

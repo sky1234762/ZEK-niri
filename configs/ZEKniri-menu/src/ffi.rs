@@ -34,7 +34,8 @@ extern "C" {
     pub fn gtk_window_new() -> Ptr;
     pub fn gtk_window_set_decorated(w: Ptr, b: c_int);
     pub fn gtk_window_set_resizable(w: Ptr, b: c_int);
-    pub fn gtk_window_set_default_size(w: Ptr, x: c_int, y: c_int);
+    pub fn gtk_widget_get_width(w: Ptr) -> c_int;
+    pub fn gtk_widget_get_height(w: Ptr) -> c_int;
     pub fn gtk_widget_set_focusable(w: Ptr, b: c_int);
     pub fn gtk_widget_grab_focus(w: Ptr) -> c_int;
     pub fn gtk_widget_set_opacity(w: Ptr, x: f64);
@@ -95,7 +96,7 @@ extern "C" {
     pub fn gtk_native_get_surface(native: Ptr) -> Ptr;
     pub fn gdk_frame_clock_get_frame_time(clock: Ptr) -> i64;
     pub fn gdk_display_get_monitors(display: Ptr) -> Ptr;
-    pub fn gdk_monitor_get_geometry(m: Ptr, r: *mut Rectangle);
+    pub fn gdk_display_get_monitor_at_surface(display: Ptr, surface: Ptr) -> Ptr;
     pub fn gtk_native_get_renderer(native: Ptr) -> Ptr;
     pub fn gtk_widget_realize(widget: Ptr);
     pub fn gsk_cairo_renderer_get_type() -> usize;
