@@ -107,10 +107,17 @@ class DeployTest(unittest.TestCase):
             "appimage_path = ~/Apps/tool.AppImage\n", encoding="utf-8"
         )
         (src / ".module.toml").write_text("[packages]\nrepo = []\ndeploy = false\n", encoding="utf-8")
-        package = t.home / "zekniri"
-        package.mkdir()
-        for name in ("__init__.py", "menu_app.py", "menu_config.py", "menu_instance.py", "menu_fullscreen.py"):
-            (package / name).write_text("# module\n", encoding="utf-8")
+        (src / "Cargo.toml").write_text('[package]\nname="zekniri-menu"\nversion="1.2.0"\n')
+        binary = t.home / ".local/share/ZEKniri/menu-build/release/ZEK-menu"
+        binary.parent.mkdir(parents=True)
+        binary.write_bytes(b"\x7fELF-test-menu")
+        from unittest.mock import patch
+        cargo = patch("zekniri.deploy.tools.shutil.which", return_value="/usr/bin/cargo")
+        self.addCleanup(cargo.stop)
+        cargo.start()
+        build = patch("zekniri.deploy.tools.subprocess.run")
+        self.addCleanup(build.stop)
+        self.menu_build = build.start()
 
     def test_standalone_menu_deployed(self):
         from zekniri.deploy.tools import deploy_menu
@@ -119,17 +126,27 @@ class DeployTest(unittest.TestCase):
             self._make_menu(t)
             result = deploy_menu()
             self.assertEqual(result.name, "ZEK-menu")
-            self.assertGreaterEqual(result.copied, 6)
-            installed = t.home / ".local" / "share" / "ZEKniri" / "zekniri"
-            self.assertTrue((installed / "menu_app.py").is_file())
-            self.assertTrue((installed / "menu_config.py").is_file())
-            self.assertTrue((installed / "menu_instance.py").is_file())
-            self.assertTrue((installed / "menu_fullscreen.py").is_file())
-            launcher = t.home / ".local" / "bin" / "ZEK-menu"
+            self.assertEqual(result.copied, 2)
+            installed = t.home / ".local/share/ZEKniri/zekniri"
+            self.assertFalse(installed.exists())
+            launcher = t.home / ".local/bin/ZEK-menu"
             self.assertTrue(launcher.stat().st_mode & 0o111)
-            self.assertIn("from zekniri.menu_app import main", launcher.read_text(encoding="utf-8"))
+            self.assertEqual(launcher.read_bytes(), b"\x7fELF-test-menu")
+            self.assertIn("--locked", self.menu_build.call_args.args[0])
             conf = t.home / ".config" / "ZEKniri" / "ZEKniri-menu.conf"
             self.assertEqual(conf.read_text(encoding="utf-8"), "appimage_path = ~/Apps/tool.AppImage\n")
+
+    def test_menu_build_failure_keeps_existing_executable(self):
+        import subprocess
+        from zekniri.deploy.tools import deploy_menu
+        with TempEnv() as t:
+            self._make_menu(t)
+            launcher = t.home / ".local/bin/ZEK-menu"
+            launcher.write_bytes(b"old menu")
+            self.menu_build.side_effect = subprocess.CalledProcessError(1, "cargo")
+            with self.assertRaises(subprocess.CalledProcessError):
+                deploy_menu()
+            self.assertEqual(launcher.read_bytes(), b"old menu")
 
     def test_menu_conf_is_not_overwritten(self):
         from zekniri.deploy.tools import deploy_menu

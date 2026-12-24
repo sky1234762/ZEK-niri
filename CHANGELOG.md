@@ -3,6 +3,10 @@
 All notable changes to this project are documented here. One line per user-visible
 change, natural language, only the net change versus the last release.
 
+## [Unreleased]
+
+- 单独将 ZEK-menu 运行模块重写为 Rust，保留原有 GTK3 卡片样式和配置格式，加入原生构建部署、直接 Niri IPC 和单实例锁；旧版 Python 菜单已备份。
+
 ## [1.2.0]
 
 - 以独立 Git 子模块集成 ZEK-lyric，新增可选安装项并调用插件自身安装器；支持依赖检查、已安装插件更新，保留独立版本、备份与卸载边界。

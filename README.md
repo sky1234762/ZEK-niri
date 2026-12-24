@@ -28,7 +28,7 @@
 - **可自定义配置文件** — 配置文件现已加入，你可以自己决定使用哪个取色器让你的桌面更好看。当然，你还可以把日志输出路径改到更显眼的位置，方便定位程序问题
 - **本地noctalia桌面歌词组件** — 支持单双色，滚动切换，cava音频，让你的桌面多一个好看的装饰！
 - **直播工具加入** — 现已加入并集成我常用的直播工具，具体使用方法看[ZEK-blv](https://github.com/sky1234762/ZEK-blv)
-- **独立 ZEKniri 菜单** — 有很多appimage文件但是每次打开文件管理器很麻烦？不用担心，按下 Ctrl和你的鼠标中键！（现已支持文本文件多路径）
+- **独立 ZEKniri 菜单** — 有很多appimage文件但是每次打开文件管理器很麻烦？不用担心，按下 Ctrl和你的鼠标中键！（已实装搜索栏）
 - **一键挖掘你的显示器潜力** — 还在苦恼于不会设置niri配置文件启用高刷？现在可以在安装程序一键部署！
 
 ## 配置结构
@@ -96,7 +96,9 @@ ZEK-niri test                      沙箱部署（开发者）
 ```
 ## 关于附加菜单
 
-![附加菜单预览](preview/ZEKmenu.png)
+![附加菜单预览](preview/menu.gif)
+
+附加菜单现已使用 Rust 重写，新增搜索栏，提高动画性能与流畅度，改用Material Design 3主题
 
 AppImage与文本文件路径配置在 `~/.config/ZEKniri/ZEKniri-menu.conf`（现已支持多文件多路径输入）：
 
@@ -106,6 +108,7 @@ appimage_path = "/home/zek/Applications/test.AppImage"
 memo_path = ~/Documents/notes.txt
 memo_path = ~/Documents/todo.md
 memo_path = ~/Documents
+search_engine = www.bing.com
 ```
 <sub>这里贴一张我找到的好壁纸()</sub></p>
 

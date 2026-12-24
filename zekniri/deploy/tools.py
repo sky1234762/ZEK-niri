@@ -63,30 +63,33 @@ def menu_present() -> bool:
 
 
 def deploy_menu() -> ToolDeployResult:
-    """Install ``ZEK-menu``, its Python package, and seed its config.
-
-    Mirrors ``deploy_zeklive``: launcher into ``~/.local/bin``, support modules
-    into ``~/.local/share/ZEKniri``, and the user config into
-    ``~/.config/ZEKniri/ZEKniri-menu.conf`` (no-clobber).
-    """
+    """Build the independent Rust menu, then atomically replace its executable."""
     env = get_env()
     src_dir = env.configs_src / "ZEKniri-menu"
     bin_dir = env.home / ".local" / "bin"
-    package_dir = env.data_home / "ZEKniri" / "zekniri"
     result = ToolDeployResult(name="ZEK-menu", destination=str(bin_dir))
     if not menu_present():
         log_msg("INFO", "ZEK-menu not shipped; skipping")
         return result
 
-    if _copy_exec(src_dir / "ZEK-menu", bin_dir / "ZEK-menu"):
-        result.copied += 1
-
-    package_dir.mkdir(parents=True, exist_ok=True)
-    for name in ("__init__.py", "menu_app.py", "menu_config.py", "menu_instance.py", "menu_fullscreen.py"):
-        src = env.repo_dir / "zekniri" / name
-        if src.is_file():
-            shutil.copy2(src, package_dir / name)
-            result.copied += 1
+    if not shutil.which("cargo"):
+        raise RuntimeError("ZEK-menu requires Rust/Cargo; install rust, gtk4 and gtk4-layer-shell first")
+    target_dir = env.data_home / "ZEKniri" / "menu-build"
+    subprocess.run(["cargo", "build", "--locked", "--release", "--manifest-path",
+                    str(src_dir / "Cargo.toml"), "--target-dir", str(target_dir)],
+                   check=True, timeout=600)
+    binary = target_dir / "release" / "ZEK-menu"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    import tempfile
+    fd, temporary = tempfile.mkstemp(prefix=".ZEK-menu-", dir=bin_dir)
+    os.close(fd)
+    try:
+        shutil.copy2(binary, temporary)
+        Path(temporary).chmod(0o755)
+        os.replace(temporary, bin_dir / "ZEK-menu")
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+    result.copied += 1
 
     conf_src = src_dir / "ZEKniri-menu.conf"
     conf_dest = env.nyx_dir / "ZEKniri-menu.conf"

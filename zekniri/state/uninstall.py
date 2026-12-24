@@ -100,6 +100,8 @@ def _remove_installed_tools() -> bool:
             (bin_dir / CLI_CMD).unlink()
         if not _remove_checked(env.data_home / "ZEKniri/zekniri"):
             return False
+        if not _remove_checked(env.data_home / "ZEKniri/menu-build"):
+            return False
         # ZEKlive currently installs its helper at this fixed location.
         (env.home / ".local/share/ZEK-blv/bilibili_live_stream").unlink(missing_ok=True)
     except (OSError, subprocess.TimeoutExpired) as exc:

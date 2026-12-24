@@ -7,6 +7,7 @@ discovery), templates (placeholder render), assets (static files).
 
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -175,7 +176,12 @@ def deploy_selected_configs(
     if failed_items:
         print(msg("deploy_failed", ", ".join(failed_items)), file=sys.stderr)
         return failed_items
-    deploy_menu()
+    try:
+        deploy_menu()
+    except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        log_msg("ERROR", f"ZEK-menu deployment failed: {exc}")
+        print(msg("deploy_failed", f"ZEK-menu: {exc}"), file=sys.stderr)
+        return ["ZEK-menu"]
     for item in items_to_deploy:
         _phase_render_templates(only_app=item)
     print(msg("copy_done"))

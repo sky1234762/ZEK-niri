@@ -6,6 +6,8 @@ missing deps" instead of failing.
 
 import os
 import shutil
+import tempfile
+from pathlib import Path
 from typing import List, Optional
 
 from zekniri.constants import CORE_DEPS
@@ -30,10 +32,36 @@ def _get_pacman_installed() -> set:
     return _PACMAN_INSTALLED_CACHE
 
 
+def _rust_toolchain_available() -> bool:
+    """Check the Cargo toolchain used by deployment, including the linker."""
+    cargo = shutil.which("cargo")
+    if not cargo:
+        return False
+    try:
+        with tempfile.TemporaryDirectory(prefix="zekniri-rust-") as tmp:
+            root = Path(tmp)
+            (root / "Cargo.toml").write_text(
+                '[workspace]\n[package]\nname="zekniri-probe"\nversion="0.0.0"\nedition="2021"\n'
+                '[[bin]]\nname="probe"\npath="main.rs"\n', encoding="utf-8")
+            (root / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+            # Match the menu's lockfile format; the probe needs no crates.
+            (root / "Cargo.lock").write_text(
+                'version = 4\n[[package]]\nname="zekniri-probe"\nversion="0.0.0"\n',
+                encoding="utf-8")
+            result = timed_run([cargo, "build", "--frozen", "--manifest-path",
+                                str(root / "Cargo.toml"), "--target-dir", str(root / "target")],
+                               15, capture_output=True, check=False)
+            return result is not None and result.returncode == 0
+    except OSError:
+        return False
+
+
 def is_dep_installed(name: str) -> bool:
     """Best-effort check: pacman package, then a binary of the same name."""
     if not name:
         return True
+    if name == "rust":
+        return _rust_toolchain_available()
     if name in _get_pacman_installed():
         return True
     if shutil.which(name):
