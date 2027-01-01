@@ -5,7 +5,7 @@ export LC_ALL=C.UTF-8
 # 配置
 CHARS="▁▂▃▄▅▆▇█"
 BARS=10
-CONF="$(mktemp -t waybar_cava_config.XXXXXX)"
+CONF="$(mktemp -t waybar_cava_config.XXXXXX)" || exit 1
 
 # 初始化
 len=$((${#CHARS}-1))
@@ -30,7 +30,6 @@ cleanup() {
     trap - EXIT INT TERM
     pkill -P $$ 2>/dev/null
     rm -f "$CONF"
-    echo "$idle_output"
     exit 0
 }
 trap cleanup EXIT INT TERM
@@ -44,7 +43,7 @@ is_audio_active() {
 echo "$idle_output"
 
 while true; do
-    # 如果存在未静音的音频
+    # 检测正在播放的音频流
     if is_audio_active; then
         if ! pgrep -P $$ -x cava >/dev/null; then
             # 这里的 sed 字典是根据你的 CHARS 动态生成的
@@ -63,6 +62,11 @@ while true; do
             echo "$idle_output"
         fi
         # 没声音时，使用 subscribe 等待事件，被动唤醒，不产生任何循环开销
-        timeout 5s pactl subscribe 2>/dev/null | grep --line-buffered "sink-input" | head -n 1 >/dev/null
+        timeout 5s pactl subscribe 2>/dev/null | grep -qm1 "sink-input"
+        # 音频服务暂时不可用时，避免反复启动订阅进程。
+        case ${PIPESTATUS[0]} in
+            0|124|141) ;;
+            *) sleep 2 ;;
+        esac
     fi
 done

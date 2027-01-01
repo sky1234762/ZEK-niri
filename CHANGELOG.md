@@ -5,7 +5,10 @@ change, natural language, only the net change versus the last release.
 
 ## [Unreleased]
 
-- 单独将 ZEK-menu 运行模块重写为 Rust，保留原有 GTK3 卡片样式和配置格式，加入原生构建部署、直接 Niri IPC 和单实例锁；旧版 Python 菜单已备份。
+## [1.2.5]
+
+- rust重写menu，更换为material design3风格，新增搜索栏
+- 更改waybar样式与模块优化
 
 ## [1.2.0]
 

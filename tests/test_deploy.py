@@ -107,7 +107,7 @@ class DeployTest(unittest.TestCase):
             "appimage_path = ~/Apps/tool.AppImage\n", encoding="utf-8"
         )
         (src / ".module.toml").write_text("[packages]\nrepo = []\ndeploy = false\n", encoding="utf-8")
-        (src / "Cargo.toml").write_text('[package]\nname="zekniri-menu"\nversion="1.2.0"\n')
+        (src / "Cargo.toml").write_text('[package]\nname="zekniri-menu"\nversion="1.2.5"\n')
         binary = t.home / ".local/share/ZEKniri/menu-build/release/ZEK-menu"
         binary.parent.mkdir(parents=True)
         binary.write_bytes(b"\x7fELF-test-menu")

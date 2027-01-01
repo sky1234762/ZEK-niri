@@ -242,6 +242,26 @@ class PaletteTest(unittest.TestCase):
                 style.read_text(encoding="utf-8"),
             )
 
+    def test_waybar_tray_follows_capsule_size(self):
+        import json
+        from zekniri.deploy.templates import _phase_render_templates
+
+        with TempEnv() as t:
+            self._write_conf(t, "font_size = 10px\n")
+            bar = t.home / ".config" / "waybar"
+            bar.mkdir(parents=True, exist_ok=True)
+            config = bar / "config.jsonc"
+            config.write_text('{"spacing":0,"tray":{"icon-size":13,"spacing":2}}')
+            (bar / "style.css").write_text("font-size: 13px; /* ZEKniri: base font size */")
+            _phase_render_templates(only_app="waybar")
+            self.assertEqual(json.loads(config.read_text())["tray"]["icon-size"], 10)
+            with mock.patch("zekniri.palette._reload_waybar"):
+                for px in (9, 12, 13):
+                    self.assertTrue(palette.apply_font_size(f"{px}px"))
+                    data = json.loads(config.read_text())
+                    self.assertEqual(data["spacing"], 0)
+                    self.assertEqual(data["tray"], {"icon-size": px, "spacing": round(2 * px / 13)})
+
     def test_apply_font_size_migrates_old_style(self):
         with TempEnv() as t:
             style = t.home / ".config" / "waybar" / "style.css"

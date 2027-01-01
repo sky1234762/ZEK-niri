@@ -10,9 +10,9 @@
 <p><strong>只是一个辉夜厨子的niri+noctalia桌面</strong><br />
 <sub>designed from Niri & noctalia5</sub></p>
 
-![ZEKniri 桌面](preview/ZEKniri1.2.0-preview.png)
-![ZEKniri 桌面](preview/desktop-showcase2.png)
+![ZEKniri 桌面](preview/ZEKniri1.2.5-preview.png)
 ![ZEKniri 桌面](preview/ZEKniri1.2.0-preview2.png)
+![ZEKniri 桌面](preview/ZEKniri1.2.0-preview.png)
 
 </div>
 
@@ -22,7 +22,7 @@
 ## 更改的内容
 
 - **一键切换方案** — 得益于高度友好的waybar,你可以点击调色板模块一键切换预设或取色器模式！
-- **waybar魔改** — 是的没错，这个waybar有动画！不仅有动画，还能快捷调用你的noctalia设置和命令
+- **waybar魔改** — cava音频，快捷终端，一键换色，noctalia还没完成的这里都有
 - **终端与桌面** — fastfetch独特样式，Kitty 光标轨迹，还有更通透的窗口与物理动画...什么，你说只有这些吗？等我的更新！
 - **方案同步** — 想要让你的终端和cava跟着模式一起变？没有问题，点击模块就好了！
 - **可自定义配置文件** — 配置文件现已加入，你可以自己决定使用哪个取色器让你的桌面更好看。当然，你还可以把日志输出路径改到更显眼的位置，方便定位程序问题
@@ -110,10 +110,10 @@ memo_path = ~/Documents/todo.md
 memo_path = ~/Documents
 search_engine = www.bing.com
 ```
-<sub>这里贴一张我找到的好壁纸()</sub></p>
+<sub>孩子们rust速度真的很快</sub></p>
 
-![ZEKniri-壁纸新增](preview/ZEK1.2-1.3_pre.png)
-
+![ZEKniri-菜单更新](preview/menu.png)
+![ZEKniri-菜单更新](preview/menu2.png)
 ## 致谢与主页
 - QQ：`1846318834` QQ(备用): `3456599262`
 - [bilibili/Zer05ky凌空-ZEK](https://space.bilibili.com/575667990/upload/video) 我的b站主页

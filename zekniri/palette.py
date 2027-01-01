@@ -191,6 +191,16 @@ def apply_font_size(size: str) -> bool:
 
     tmp = style.with_name(style.name + ".tmp")
     try:
+        from zekniri.deploy.templates import scale_waybar_tray
+
+        config = style.with_name("config.jsonc")
+        if config.is_file() and not config.is_symlink():
+            original = config.read_text(encoding="utf-8")
+            scaled = scale_waybar_tray(original, size)
+            if scaled != original:
+                config_tmp = config.with_name("config.jsonc.tmp")
+                config_tmp.write_text(scaled, encoding="utf-8")
+                config_tmp.replace(config)
         tmp.write_text(updated, encoding="utf-8")
         tmp.replace(style)
     except OSError:

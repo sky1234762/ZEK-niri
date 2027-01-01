@@ -42,12 +42,29 @@ def _is_probably_text(path: Path) -> bool:
         return False
 
 
+def scale_waybar_tray(content: str, size: str) -> str:
+    """Waybar requires integer pixels for tray icons and spacing."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)px", size)
+    if not match:
+        return content
+    pixels = float(match[1])
+    for key, value in (("icon-size", pixels), ("spacing", 2 * pixels / 13)):
+        content = re.sub(
+            rf'("tray"\s*:\s*\{{[^{{}}]*?"{key}"\s*:\s*)\d+',
+            rf"\g<1>{max(1, round(value))}", content, count=1,
+        )
+    return content
+
+
 def _render_file(path: Path, home: str) -> bool:
     try:
         content = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return False
     rendered = content.replace(PLACEHOLDER, home)
+    if path.name == "config.jsonc" and path.parent.name == "waybar":
+        reload_config()
+        rendered = scale_waybar_tray(rendered, get_config().font_size)
     if FONT_SIZE_MARKER in rendered:
         reload_config()
         rendered = _FONT_SIZE_RE.sub(

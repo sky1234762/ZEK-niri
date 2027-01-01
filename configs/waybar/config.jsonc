@@ -1,64 +1,372 @@
 {
-    //这个waybar因为大改过一次布局，所以箭头的位置和名字已经完全对不上了，从左到右看吧。
-    "include": [
-        "modules.jsonc",
-        "modules-dividers.jsonc"
-    ],
-    //这一行layer top设置会让waybar显示在最上方
-    "layer": "top",
-    //"output": "DP-2",
-    "position": "top",
-    "fixed-center": true,
-    // "height": 30,
-    "reload_style_on_change": false,
-    "modules-left": [
-        // "ext/workspaces",
-        "niri/workspaces",
-        "custom/right_div#5",
-        //"cffi/niri-taskbar", //需要安装waybar-niri-taskbar-git
-        "niri/window",
-        //"dwl/window",
-        // "hyprland/window",
-        "custom/right_div#6"
-    ],
-    "modules-center": [
-        "custom/left_div#3",
-	"custom/colors-theme",
-	// 左键开kitty，右键开alacritty
-	"custom/actions",
-        "custom/wallpapers",
-        "custom/screenshot",
-	"custom/clipboard",
-        "custom/left_div#2",
-        "idle_inhibitor",
-        "clock#date",
-        "power-profiles-daemon",
-        "custom/left_div#11",
-        "custom/left_div#1",
-        "custom/applauncher",
-        "custom/right_div#1",
-        "custom/right_div#11",
-        "clock",
-        "custom/right_div#2",
-        "custom/cava",
-        //  "mpris",
-        "custom/right_div#3"
-        //"custom/right_div#4",
-    ],
-    "modules-right": [
-        // "group/backlight",
-        "custom/left_div#7",
-        "tray",
-        "custom/left_div#4",
-        "group/ddcutil",
-        "privacy",
-        "group/audio",
-        "custom/left_div#8",
-        "bluetooth",
-        "network",
-        "battery",
-        "custom/left_div#5",
-        "custom/swaync",
-        "group/powermenu"
+  "exclusive": true,
+  "reload_style_on_change": false,
+  "position": "top",
+  "fixed-center": true,
+  "spacing": 0,
+  "expand-left": true,
+  "expand-right": true,
+  "layer": "top",
+  "passthrough": false,
+  "gtk-layer-shell": true,
+  "margin-top": 0,
+  "margin-left": 0,
+  "margin-right": 0,
+  "margin-bottom": 0,
+  "modules-left": [
+   "group/left1",
+   "group/spectrum",
+   "group/left2",
+   "custom/flex#left",
+   "group/workspace-strip"
+  ],
+
+  "group/left1": {
+    "orientation": "inherit",
+    "modules": [
+    "custom/system-menu",
+    "custom/separator",
+    "pulseaudio#output",
+    "custom/voxtype",
+    "custom/idle-indicator",
+    "custom/notification-silencing-indicator",
+    "custom/screenrecording-indicator",
+    "custom/update",
+    "custom/notifications",
+    "power-profiles-daemon",
+    "bluetooth"
     ]
+  },
+
+  "group/spectrum": {
+    "orientation": "inherit",
+    "modules": ["custom/cava"]
+  },
+  "custom/cava": {
+    "format": "{}",
+    "tooltip": false,
+    "exec": "exec bash \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/scripts/cava.sh\"",
+    "exec-on-event": false,
+    "on-click": "noctalia msg media toggle"
+  },
+  "group/left2": {
+    "orientation": "inherit",
+    "modules": ["custom/mpris"]
+  },
+
+  "modules-center": [],
+  "group/workspace-strip": {
+    "orientation": "inherit",
+    "modules": ["niri/workspaces"]
+  },
+  "group/controls": {
+    "orientation": "inherit",
+    "modules": ["group/shortcuts"]
+  },
+  "custom/flex#left": {
+    "format": "\u200b",
+    "expand": true,
+    "tooltip": false
+  },
+  "custom/flex#right": {
+    "format": "\u200b",
+    "expand": true,
+    "tooltip": false
+  },
+  "custom/applauncher": {
+    "format": "",
+    "tooltip-format": "左键：打开启动器\n右键：打开控制中心",
+    "on-click": "noctalia msg panel-toggle launcher",
+    "on-click-right": "noctalia msg panel-toggle control-center"
+  },
+  "group/shortcuts": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 250,
+      "click-to-reveal": false,
+      "start-expanded": false,
+      "transition-left-to-right": true
+    },
+    "modules": [
+      "custom/applauncher",
+      "custom/colors-theme",
+      "custom/actions",
+      "custom/wallpapers",
+      "custom/screenshot",
+      "custom/clipboard"
+    ]
+  },
+  "modules-right": [
+    "group/controls",
+    "group/metrics",
+    "custom/flex#right",
+    "group/status"
+  ],
+  "group/metrics": {
+    "orientation": "inherit",
+    "modules": ["cpu", "custom/vram", "memory"]
+  },
+  "cpu": {
+    "interval": 2,
+    "format": "CPU {usage}%",
+    "tooltip-format": "处理器占用 {usage}%"
+  },
+  "custom/vram": {
+    "interval": 2,
+    "return-type": "json",
+    "exec": "bash \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/scripts/vram.sh\""
+  },
+  "memory": {
+    "interval": 2,
+    "format": "RAM {percentage}%",
+    "tooltip-format": "内存 {used:.1f} / {total:.1f} GiB"
+  },
+  "group/status": {
+    "orientation": "inherit",
+    "modules": [
+      "battery",
+      "custom/separator3",
+      "backlight",
+      "network",
+      "pulseaudio#input",
+      "custom/separator",
+      "custom/weather",
+      "custom/clock",
+      "custom/separator2",
+      "tray"
+    ]
+  },
+
+  "niri/workspaces": {
+    "all-outputs": false,
+    "cursor": true,
+    "format": "{index}"
+  },
+
+"custom/separator": {
+    "format": "|",
+    "tooltip": false
+},
+"custom/separator2": {
+"exec": "sh -c 'count=$(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems | sed -n \"s/^as \\([0-9]\\+\\).*/\\1/p\"); if [ \"${count:-0}\" -gt 0 ]; then echo \"{\\\"text\\\":\\\"|\\\",\\\"class\\\":\\\"show\\\"}\"; else echo \" {\\\"text\\\":\\\"\\\",\\\"class\\\":\\\"hide\\\"}\"; fi'",
+    "return-type": "json",
+    "interval": 2
+},
+"custom/separator3": {
+    "exec": "sh -c '[ -d /sys/class/backlight ] && [ \"$(ls -A /sys/class/backlight 2>/dev/null)\" ] && ls /sys/class/power_supply 2>/dev/null | grep -q \"^BAT\" && echo \"|\"'",
+    "tooltip": false,
+    "interval": "once"
+},
+ "custom/weather": {
+    "format": "{}°",
+    "tooltip": true,
+    "interval": 60,
+    "exec": "jq -c '.snapshot | select(.valid and .current.temperature_c != null) | {text:(.current.temperature_c | round | tostring), tooltip:(\"体感温度 \\(.current.apparent_temperature_c)°C\\n湿度 \\(.current.relative_humidity_percent)%\\n\\(.current.time_iso)\")}' \"${XDG_CACHE_HOME:-$HOME/.cache}/noctalia/weather.json\" 2>/dev/null",
+    "return-type": "json"
+  },
+    "custom/system-menu": {
+    "format": "",
+    "on-click": "noctalia msg panel-toggle session",
+    "on-click-right": "kitty",
+    "tooltip-format": "CachyOS 系统菜单"
+  },
+  "custom/update": {
+    "format": "",
+    "exec-if": "command -v cachy-update",
+    "exec": "pacman -Quq | grep -E '^cachyos-(keyring|mirrorlist|release|settings)$' | head -1",
+    "on-click": "kitty --hold cachy-update",
+    "tooltip-format": "CachyOS 组件有更新",
+    "signal": 7,
+    "interval": 21600
+  },
+ "custom/voxtype": {
+    "exec-if": "command -v voxtype",
+    "exec": "voxtype status --follow --format waybar",
+    "return-type": "json",
+    "format": "{icon}",
+    "format-icons": {
+      "idle": "",
+      "recording": "󰍬",
+      "transcribing": "󰔟"
+    },
+    "tooltip": true,
+    "on-click-right": "xdg-open \"${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml\"",
+    "on-click": "voxtype record toggle"
+  },
+      "custom/idle-indicator": {
+    "on-click": "noctalia msg caffeine-disable",
+    "exec": "noctalia msg status 2>/dev/null | jq -c 'select(.caffeine == true or .caffeine_enabled == true) | {text:\"󱎴\",class:\"active\",tooltip:\"关闭防休眠\"}'",
+    "interval": 5,
+    "return-type": "json"
+  },
+  "custom/notification-silencing-indicator": {
+    "on-click": "noctalia msg notification-dnd-toggle",
+    "exec": "if [ \"$(noctalia msg notification-dnd-status 2>/dev/null)\" = on ]; then echo '{\"text\":\"\",\"class\":\"active\",\"tooltip\":\"关闭免打扰\"}'; fi",
+    "interval": 3,
+    "return-type": "json"
+  },
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+    "tooltip": true,
+    "format-icons": {
+      "performance": "",
+      "balanced": "󰺢",
+      "power-saver": ""
+    }
+  },
+  "custom/colors-theme": {
+    "format": "{}",
+    "return-type": "json",
+    "exec": "bash \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/scripts/toggle-colors.sh\" status",
+    "interval": 5,
+    "tooltip": true,
+    "on-click": "bash \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/scripts/toggle-colors.sh\" toggle"
+  },
+  "custom/actions": {
+    "format": "",
+    "tooltip-format": "左键：打开 Kitty 终端\n右键：打开 Alacritty 终端",
+    "on-click": "setsid -f systemd-run --user --scope --collect --quiet -- kitty",
+    "on-click-right": "setsid -f systemd-run --user --scope --collect --quiet -- alacritty"
+  },
+  "custom/wallpapers": {
+    "format": "󰸉",
+    "tooltip-format": "左键：打开壁纸面板\n右键：随机切换壁纸\n中键：打开小组件编辑器",
+    "on-click": "noctalia msg panel-toggle wallpaper",
+    "on-click-right": "noctalia msg wallpaper-random; ZEK-niri palette --wait",
+    "on-click-middle": "noctalia msg desktop-widgets-edit"
+  },
+  "custom/screenshot": {
+    "format": "",
+    "tooltip-format": "左键：区域截图\n中键：全屏截图\n右键：截图标注",
+    "on-click": "noctalia msg screenshot-region",
+    "on-click-middle": "noctalia msg screenshot-fullscreen",
+    "on-click-right": "noctalia msg screenshot-annotate"
+  },
+  "custom/clipboard": {
+    "format": "󰅍",
+    "on-click": "noctalia msg panel-toggle clipboard",
+    "on-click-right": "noctalia msg clipboard-clear",
+    "tooltip-format": "左键：打开剪贴板历史\n右键：清除剪贴板历史"
+  },
+  "backlight": {
+        "format": "{icon}",
+        "tooltip": true,
+        "tooltip-format": "Brightness:  {percent}%",
+        "format-alt": "{percent}% {icon}",
+        "format-alt-click": "click-right",
+        "format-icons": [" 󰃜", "󰃝", "󰃞", "󰃟", "󰃠"],
+        "on-scroll-down": "noctalia msg brightness-down",
+        "on-scroll-up": "noctalia msg brightness-up"
+    },
+
+  "custom/clock": {
+    "exec": "date +'%H:%M %p' | tr '[:upper:]' '[:lower:]'",
+    "interval": 60,
+    "tooltip": false,
+    "on-click": "noctalia msg panel-toggle control-center calendar",
+    "on-click-right": "noctalia msg panel-toggle control-center calendar"
+},
+  "network": {
+    "format-icons": [
+      "󰤯",
+      "󰤟",
+      "󰤢",
+      "󰤥",
+      "󰤨"
+    ],
+    "format": "{icon}",
+    "format-wifi": "{icon}",
+    "format-ethernet": "󰌗",
+    "format-disconnected": "󰤮",
+    "tooltip-format-wifi": "{essid} ({frequency} GHz)\n⇣{bandwidthDownBytes}  ⇡{bandwidthUpBytes}",
+    "tooltip-format-ethernet": "⇣{bandwidthDownBytes}  ⇡{bandwidthUpBytes}",
+    "tooltip-format-disconnected": "Disconnected",
+    "interval": 3,
+    "spacing": 1,
+    "on-click": "noctalia msg panel-toggle control-center network"
+  },
+   "battery": {
+    "format": "{capacity}% {icon} ",
+    "format-charging": " {capacity}% {icon} ",
+    "format-plugged": " {capacity}% ",
+    "format-icons": [
+            "",
+            "",
+            "",
+            "",
+            ""
+    ],
+    "format-full": "󱊦 {capacity}% ",
+    "tooltip-format-discharging": "{timeTo}",
+    "tooltip-format-charging": "{timeTo}",
+    "interval": 5,
+    "on-click": "noctalia msg panel-toggle control-center power",
+    "on-click-right": "notify-send -u low \"电池\" \"$(upower -i \"$(upower -e | grep -m1 /battery_)\" | grep -E 'state:|percentage:|time to|energy-rate:')\"",
+    "states": {
+      "warning": 30,
+      "critical": 15
+    }
+  },
+ "bluetooth": {
+    "format": "{num_connections}",
+    "format-disabled": "󰂲 {status}",
+    "format-connected": "󰂱 {num_connections}",
+    "tooltip-format": "Devices connected: {num_connections}",
+    "on-click": "noctalia msg panel-toggle control-center bluetooth"
+  },
+"pulseaudio#input": {
+    "format-source": "",
+    "format-source-muted": "",
+    "format": "{format_source}",
+    "tooltip-format": "{format_source} {source_volume}%",
+    "scroll-step": 1,
+    "smooth-scrolling-threshold": 1,
+    "max-volume": 100,
+    "on-click": "noctalia msg panel-toggle control-center audio",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "on-scroll-up": "pactl set-source-volume @DEFAULT_SOURCE@ +1%",
+    "on-scroll-down": "pactl set-source-volume @DEFAULT_SOURCE@ -1%"
+  },
+  "pulseaudio#output": {
+    "format": "{icon} {volume}%",
+    "tooltip-format": "{icon} {volume}%",
+     "format-muted": "",
+      "format-icons": {
+      "default": ["", "", ""]
+    },
+    "max-volume": 100,
+    "scroll-step": 2,
+    "smooth-scrolling-threshold": 1,
+    "on-click": "noctalia msg panel-toggle control-center audio",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "custom/mpris": {
+    "exec": "exec python -u \"${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}/scripts/music.py\"",
+    "return-type": "json",
+    "escape": true,
+    "exec-on-event": false,
+    "restart-interval": 2,
+    "on-click": "playerctl --ignore-player=firefox,brave previous",
+    "on-click-middle": "playerctl --ignore-player=firefox,brave previous",
+    "on-click-right": "playerctl --ignore-player=firefox,brave next",
+    "on-click-backward": "playerctl --ignore-player=firefox,brave previous",
+    "on-click-forward": "playerctl --ignore-player=firefox,brave next"
+  },
+  "custom/notifications": {
+    "format": "{}",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "noctalia msg panel-toggle control-center notifications",
+    "exec": "busctl --user --timeout=1s --json=short call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications GetNotifications 2>/dev/null | jq -cs '.[0].data[0] // [] | length | if . > 0 then {text:\" \\(.)\",tooltip:\"\\(.) 条通知，点击打开通知中心\"} else {text:\"\"} end'"
+  },
+  "tray": {
+    "icon-size": 13,
+    "spacing": 2
+  },
+  "custom/screenrecording-indicator": {
+    "exec": "if pgrep -u \"$(id -u)\" -f '(^|/)gpu-screen-recorder( |$)' >/dev/null; then echo '{\"text\":\"󰑊\",\"class\":\"active\",\"tooltip\":\"正在录屏\"}'; fi",
+    "interval": 2,
+    "return-type": "json"
+  }
 }

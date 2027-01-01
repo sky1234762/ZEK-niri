@@ -6,7 +6,7 @@
 #   toggle-colors.sh toggle   # 切换配色并重载 waybar
 #
 # 切换逻辑：
-#   - 改写 style.css 的 @import 行：colors.css（手写） <-> colors-noctalia.css
+#   - 改写 colors-active.css 的 @import 行：colors.css（手写） <-> colors-noctalia.css
 #   - Noctalia模式：启用并应用 Alacritty / cava 的 Noctalia 模板同时启用自动取色方案
 #   - 预设模式：撤销并禁用模板，恢复固定主题
 #
@@ -16,7 +16,6 @@
 set -euo pipefail
 
 WAYBAR_DIR="${WAYBAR_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/waybar}"
-STYLE="${WAYBAR_STYLE:-$WAYBAR_DIR/style.css}"
 ACTIVE_FILE="${WAYBAR_ACTIVE:-$WAYBAR_DIR/colors-active.css}"
 MANUAL="colors.css"
 NOCTALIA="colors-noctalia.css"
@@ -72,7 +71,7 @@ conf_get_preset_default() {
             return
         done < "$f"
     done
-    printf '%s' "$HOME/.config/noctalia/palettes/ZEKniri-preset.json"
+    printf '%s' "$CONF_DIR/palettes/ZEKniri-preset.json"
 }
 PRESET_PALETTE="$(basename "$(conf_get_preset_default)" .json)"
 

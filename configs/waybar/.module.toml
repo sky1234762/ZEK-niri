@@ -5,6 +5,6 @@
 # it too — otherwise an install would reset the user's chosen mode.
 [packages]
 label = "Waybar"
-repo = ["waybar", "cava", "ddcutil", "libpulse"]
+repo = ["waybar", "cava", "ddcutil", "libpulse", "playerctl", "python", "python-gobject", "jq", "wireplumber", "upower", "power-profiles-daemon", "bluez", "libnotify", "kitty", "alacritty", "ttf-jetbrains-mono-nerd"]
 chmod = ["scripts/*.sh"]
 preserve = ["colors-noctalia.css", "colors-active.css"]
